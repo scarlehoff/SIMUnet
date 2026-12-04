@@ -19,7 +19,7 @@ class _LHAPDFMember(LHAPDFSet):
 
     def __init__(self, name, member):
         self._name = name
-        # Validphys's t0 mode means one active member, supplied explicitly here.
+        # For validphys, t0 PDFs have only one active member. Use the frozen_pdf as such
         self._error_type = "t0"
         self._lhapdf_set = make_pdf(name, member)
         self._flavors = None

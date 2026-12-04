@@ -169,8 +169,7 @@ def fixed_dataset_predictions(dataset, frozen_pdf=None):
     elif frozen_pdf is not None:
         # FrozenPDFMember exposes the matching replica as its sole member.
         predictions = central_predictions(dataset, frozen_pdf)
-        cuts = dataset.cuts.load()
-        values = predictions.loc[cuts].to_numpy().reshape(-1)
+        values = predictions.to_numpy().reshape(-1)
     else:
         return None
     expected = dataset.commondata.ndata if dataset.cuts is None else len(dataset.cuts.load())
@@ -218,7 +217,6 @@ def fittable_datasets_masked(data, simu_layer=None, simu_parameters_analytic=Non
     """
     Produce a list of fittable datasets, with fixed predictions if requested.
     Note: for analyltic solution the data must be grouped together (default in simunet: ALL).
-    Note: for anayltic solution the data must be grouped together (default in simunet: ALL).
     ``simu_parameters_analytic`` is just the raw ``simu_parameters`` namespace
     when ``analytic_initialisation`` is not active
     """
