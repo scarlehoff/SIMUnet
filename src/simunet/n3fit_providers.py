@@ -9,6 +9,7 @@ import pandas as pd
 import scipy as sp
 
 from simunet import simufit
+from simunet.analytic import solve_linear_chi2
 from simunet.loader import SIMUnetLoader
 from simunet.results import SIMUnetThPredictionsResult
 from validphys.coredata import FKTableData
@@ -17,27 +18,6 @@ from validphys.n3fit_data import fittable_datasets_masked as vanilla_fittable_da
 
 l = SIMUnetLoader()
 log = logging.getLogger(__name__)
-
-
-def _analytic_solution(data, theorySM, theorylin, covmat):
-    """
-    Returns the minimum of the chi2 function:
-
-      chi2 = (data - theorySM - theorylin c)^T invcovmat (data - theorySM - theorylin c),
-
-    """
-
-    diff = data - theorySM
-
-    part1 = np.linalg.solve(covmat, theorylin)
-    part2 = np.linalg.solve(covmat, diff)
-
-    sol = np.linalg.solve(theorylin.T @ part1, theorylin.T @ part2)
-
-    minval = (diff - theorylin @ sol).T @ np.linalg.solve(covmat, diff - theorylin @ sol)
-    minval = minval / len(diff)
-
-    return (sol, minval)
 
 
 def _construct_analytic_initialisation(
@@ -117,7 +97,10 @@ def _construct_analytic_initialisation(
     pdf_covmat = np.cov(pred_replicas_all_datasets)
     total_covmat = groups_covmat + th_covmat + pdf_covmat
 
-    sol, minval = _analytic_solution(exp_data, sm_predictions, linear_bsm, total_covmat)
+    names = [param["name"] for param in simu_parameters]
+    solution = solve_linear_chi2(exp_data - sm_predictions, linear_bsm, total_covmat, names)
+    sol = solution.coefficients
+    minval = solution.chi2 / solution.ndata
     simu_parameters_scales = [1 / abs(ini) if ini != 0 else 1.0 for ini in sol]
     log.info("The analytic solution is " + str(sol))
     log.info("The minimum is achieved at chi2=" + str(minval))
