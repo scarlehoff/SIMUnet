@@ -406,31 +406,9 @@ def fisher_information_by_sector(data, groups_covmat, simu_parameters_names, pdf
     [all_sectors.append(x) for x in all_sectors_duplicates if x not in all_sectors]
     fisher_by_sector = []
     for sec in all_sectors:
-        if sec in bsm_dataset_inputs_sectors.keys():
-            datasets = bsm_dataset_inputs_sectors[sec]
-            dataset_names = [ds.name for ds in datasets]
-        else:
-            datasets = None
-            dataset_names = []
-
-        ds_and_fo_names = dataset_names
-
-        # Take correct submatrix of groups_covmat
-        reduced_covmats = []
-        for name in ds_and_fo_names:
-            reduced_covmats += [groups_covmat.xs(name, axis=1, level=1, drop_level=False)]
-
-        reduced_covmat = pd.concat(reduced_covmats, axis=1)
-
-        reduced_covmats = []
-        for name in ds_and_fo_names:
-            reduced_covmats += [reduced_covmat.T.xs(name, axis=1, level=1, drop_level=False)]
-
-        reduced_covmat = pd.concat(reduced_covmats, axis=1)
-
-        # Hence construct the Fisher matrices
+        datasets = bsm_dataset_inputs_sectors[sec]
         fisher_by_sector += [
-            _compute_fisher_information_matrix(datasets, reduced_covmat, simu_parameters_names, pdf)
+            _compute_fisher_information_matrix(datasets, groups_covmat, simu_parameters_names, pdf)
         ]
 
     # Now go through the matrices one-by-one, and take the diagonal
@@ -510,7 +488,11 @@ def _compute_fisher_information_matrix(datasets, groups_covmat, simu_parameters_
     # Make bsm_factors into a nice numpy array.
     # The rows are the data, the columns are the operator
     bsm_factors = np.concatenate(bsm_factors, axis=1).T
-    cov = groups_covmat.to_numpy()
+
+    # validphys already orders points within each dataset by cuts.
+    dataset_names = [ds.name for ds in datasets]
+    idx = (slice(None), dataset_names)
+    cov = groups_covmat.loc[idx, idx].to_numpy()
     inv_cov = np.linalg.inv(cov)
     fisher = bsm_factors.T @ inv_cov @ bsm_factors
 
