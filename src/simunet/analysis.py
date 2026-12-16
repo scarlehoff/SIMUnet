@@ -481,14 +481,16 @@ def _compute_fisher_information_matrix(datasets, groups_covmat, simu_parameters_
     if datasets is not None:
         for ds in datasets:
             cuts = ds.cuts.load()
-            ndat = len(cuts)
             simu_dict = l.get_simu_parameters_name_dict(
                 ds.name, simu_parameters_names=ds.simu_parameters_names
             )
             simu_path = list(simu_dict.values())[0]
             simu_info = l.load_simu_factors(simu_path)
-            central_sm = central_predictions(ds, pdf)
-            # bsm_factors = []
+            if getattr(ds, "use_fixed_predictions", False):
+                central_sm = np.asarray(ds.fixed_predictions, dtype=float).reshape(-1)[cuts]
+            else:
+                central_sm = central_predictions(ds, pdf).to_numpy().T
+            ndat = central_sm.shape[-1]
             operator_central_values = []
             for param, lincomb in ds.simu_parameters_linear_combinations.items():
 
@@ -502,7 +504,7 @@ def _compute_fisher_information_matrix(datasets, groups_covmat, simu_parameters_
                 central = numerator / sm_prediction
                 operator_central_values.append(central)
 
-            coefficients = central_sm.to_numpy().T * np.array(operator_central_values)
+            coefficients = central_sm * np.array(operator_central_values)
             bsm_factors += [coefficients]
 
     # Make bsm_factors into a nice numpy array.
