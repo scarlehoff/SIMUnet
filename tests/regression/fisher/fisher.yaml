@@ -1,0 +1,14 @@
+pdf: NNPDF40_nnlo_as_01180
+theoryid: 40000000
+use_cuts: internal
+
+dataset_inputs:
+  - {dataset: ATLAS_Z0_7TEV_49FB_HIMASS, variant: legacy, cfac: [QCD], simu_fac: EFT_LO}
+  - {dataset: ATLAS_Z0_8TEV_HIMASS_M-Y, variant: legacy, simu_fac: EFT_LO, use_fixed_predictions: true}
+
+simu_parameters:
+  - {name: Olq1, scale: 1}
+  - {name: Olq3, scale: 1}
+
+actions_:
+  - fisher_information_matrix
