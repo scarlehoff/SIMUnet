@@ -504,10 +504,6 @@ def _compute_fisher_information_matrix(datasets, groups_covmat, simu_parameters_
 
             coefficients = central_sm.to_numpy().T * np.array(operator_central_values)
             bsm_factors += [coefficients]
-            # bsm_fac = parse_simu_parameters_names_CF(ds.simu_parameters_names_CF, ds.simu_parameters_linear_combinations, cuts=ds.cuts)
-            # central_sm = central_predictions(ds, pdf)
-            # coefficients = central_sm.to_numpy().T * np.array([i.central_value for i in bsm_fac.values()])
-            # bsm_factors += [coefficients]
 
     # Make bsm_factors into a nice numpy array.
     # The rows are the data, the columns are the operator
