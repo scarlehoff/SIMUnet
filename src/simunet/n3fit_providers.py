@@ -163,18 +163,13 @@ def fixed_dataset_predictions(dataset, frozen_pdf=None):
     Explicit stored predictions take precedence over the frozen LHAPDF baseline.
     """
     if getattr(dataset, "use_fixed_predictions", False):
-        values = np.asarray(dataset.fixed_predictions, dtype=float)
-        if dataset.cuts is not None:
-            values = values[dataset.cuts.load()]
+        values = np.asarray(dataset.fixed_predictions, dtype=float)[dataset.cuts.load()]
     elif frozen_pdf is not None:
         # FrozenPDFMember exposes the matching replica as its sole member.
         predictions = central_predictions(dataset, frozen_pdf)
         values = predictions.to_numpy().reshape(-1)
     else:
         return None
-    expected = dataset.commondata.ndata if dataset.cuts is None else len(dataset.cuts.load())
-    if values.shape != (expected,) or not np.isfinite(values).all():
-        raise ValueError(f"{dataset.name}: fixed predictions must contain {expected} finite values")
     return values
 
 

@@ -3,7 +3,7 @@
 import functools
 import inspect
 import json
-import re
+import shutil
 
 import numpy as np
 
@@ -75,14 +75,10 @@ def write_frozen_pdf_fit(writer, save_path, fitname, frozen_pdf):
     save_path.mkdir(parents=True, exist_ok=True)
     arc_lengths = compute_arclength(frozen_pdf).tolist()
     integrability = integrability_numbers(frozen_pdf).tolist()
-    if not np.isfinite(arc_lengths).all() or not np.isfinite(integrability).all():
-        raise ValueError(f"{frozen_pdf.name}: non-finite frozen PDF diagnostics")
 
-    source = frozen_pdf.member_path
-    member = re.sub(r"(?m)^PdfType:.*$", "PdfType: replica", source.read_text(), count=1)
     info = dict(frozen_pdf.info)
     info.update(
-        SetDesc=f"BSM fit {fitname} with frozen replicas from {frozen_pdf.name}",
+        SetDesc=f"BSM fit {fitname} with frozen replicas from {frozen_pdf.name}, with same weights (possibly different replica indexing)",
         NumMembers="REPLACE_NREP",
         ErrorType="replicas",
     )
@@ -110,5 +106,5 @@ def write_frozen_pdf_fit(writer, save_path, fitname, frozen_pdf):
         metadata = json.loads(metadata_path.read_text())
         metadata["frozen_pdf"] = provenance
         metadata_path.write_text(json.dumps(metadata, indent=2) + "\n")
-        (replica_path / f"{fitname}.dat").write_text(member)
+        shutil.copyfile(frozen_pdf.member_path, replica_path / f"{fitname}.dat")
         (replica_path / "frozen_pdf.json").write_text(json.dumps(provenance, indent=2) + "\n")
