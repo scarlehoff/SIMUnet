@@ -396,7 +396,6 @@ def fisher_information_by_sector(data, groups_covmat, simu_parameters_names, pdf
     bsm_dataset_inputs_sectors = {}
 
     for dataset in data.datasets:
-        # import IPython; IPython.embed()
         if dataset.bsm_sector in bsm_dataset_inputs_sectors.keys():
             bsm_dataset_inputs_sectors[dataset.bsm_sector] += [dataset]
         else:
